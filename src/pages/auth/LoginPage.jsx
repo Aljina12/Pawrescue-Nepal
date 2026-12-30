@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   CheckCircle2,
@@ -11,15 +12,9 @@ import {
   PawPrint,
 } from 'lucide-react'
 import loginHero from '../../assets/login-hero.jpg'
+import { loginUser } from '../../services/authService'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-const DEMO_USER = {
-  fullName: 'Sita Gurung',
-  role: 'volunteer',
-  email: 'sita.gurung@pawrescuenepal.org',
-  password: 'Password123!',
-}
 
 export function LoginPage() {
   const [email, setEmail] = useState('')
@@ -54,25 +49,13 @@ export function LoginPage() {
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
-    const normalizedEmail = email.trim().toLowerCase()
-    if (normalizedEmail !== DEMO_USER.email || password !== DEMO_USER.password) {
-      setAuthError('Invalid email or password. Try the demo account below.')
+    const result = loginUser({ email, password, rememberMe })
+    if (!result.ok) {
+      setAuthError(result.error)
       return
     }
 
-    const sessionUser = {
-      fullName: DEMO_USER.fullName,
-      role: DEMO_USER.role,
-      email: DEMO_USER.email,
-    }
-    try {
-      const storage = rememberMe ? localStorage : sessionStorage
-      storage.setItem('pawrescue_session', JSON.stringify(sessionUser))
-    } catch {
-      // Ignore storage errors
-    }
-
-    setLoggedInUser(sessionUser)
+    setLoggedInUser(result.user)
   }
 
   return (
@@ -107,19 +90,19 @@ export function LoginPage() {
       {/* Right Login Panel */}
       <section className="flex flex-col justify-between bg-cream px-5 py-5 lg:px-[42px] lg:pt-6 lg:pb-5">
         {/* Brand Header */}
-        <div className="flex items-center gap-2.5">
+        <Link to="/login" className="inline-flex items-center gap-2.5 self-start no-underline">
           <span className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-primary text-white">
             <PawPrint size={20} strokeWidth={2.2} />
           </span>
-          <div className="flex flex-col leading-tight">
+          <span className="flex flex-col leading-tight">
             <span className="font-heading text-base font-bold text-primary">
               Paw Rescue Nepal
             </span>
             <span className="text-[11px] font-medium text-muted">
               Kathmandu • Lalitpur • Pokhara
             </span>
-          </div>
-        </div>
+          </span>
+        </Link>
 
         {/* Centered Card */}
         <div className="flex flex-1 items-center justify-center py-7">
@@ -282,8 +265,15 @@ export function LoginPage() {
               </button>
             </form>
 
+            <p className="mt-5 text-center text-[13px] text-muted">
+              New to Paw Rescue Nepal?{' '}
+              <Link to="/register" className="font-bold text-primary hover:underline">
+                Create New Account
+              </Link>
+            </p>
+
             {/* Demo Hint */}
-            <div className="mt-4 rounded-[10px] border border-dashed border-border-soft bg-cream px-3 py-2 text-center text-[11.5px] text-muted">
+            <div className="mt-3.5 rounded-[10px] border border-dashed border-border-soft bg-cream px-3 py-2 text-center text-[11.5px] text-muted">
               Demo account: sita.gurung@pawrescuenepal.org / Password123!
             </div>
           </div>
